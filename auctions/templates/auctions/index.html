@@ -1,0 +1,34 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}Active Listings - Nova Auctions{% endblock %}
+
+{% block body %}
+    <h2>{% if category %}Category: {{ category.name }}{% else %}Active Listings{% endif %}</h2>
+
+    <div class="grid">
+        {% for listing in listings %}
+            <a href="{% url 'listing' id=listing.id %}" class="card animate-fade-in" style="animation-delay: {{ forloop.counter0|add:1 }}00ms; text-decoration:none; color:inherit;">
+                {% if listing.image %}
+                    <img class="card-img" src="{{ listing.image.url }}" alt="{{ listing.title }}">
+                {% elif listing.image_url %}
+                    <img class="card-img" src="{{ listing.image_url }}" alt="{{ listing.title }}">
+                {% else %}
+                    <div class="card-img" style="display:flex; align-items:center; justify-content:center; color:#475569;">No Image</div>
+                {% endif %}
+                <div class="card-body">
+                    {% if listing.category %}
+                        <span class="tag">{{ listing.category.name }}</span>
+                    {% endif %}
+                    <h3 class="card-title">{{ listing.title }}</h3>
+                    <p class="card-desc">{{ listing.description }}</p>
+                    <div class="card-price">${{ listing.current_price }}</div>
+                    <div style="font-size: 0.8rem; color: #64748b; margin-top:auto;">
+                        Created by {{ listing.creator.username }}
+                    </div>
+                </div>
+            </a>
+        {% empty %}
+            <p>No active listings found.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

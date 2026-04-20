@@ -1,0 +1,17 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}Categories - Nova Auctions{% endblock %}
+
+{% block body %}
+    <h2>All Categories</h2>
+    
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;">
+        {% for category in categories %}
+            <a href="{% url 'category_list' name=category.name %}" class="btn btn-secondary" style="padding: 1.5rem 2rem; font-size: 1.2rem; flex: 1; min-width: 200px;">
+                {{ category.name }}
+            </a>
+        {% empty %}
+            <p style="color: var(--text-muted);">No categories available.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

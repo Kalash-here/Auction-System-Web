@@ -1,0 +1,48 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}Create Listing - Nova Auctions{% endblock %}
+
+{% block body %}
+<div class="form-container animate-fade-in" style="max-width: 600px;">
+    <h2>Create New Listing</h2>
+    <form action="{% url 'create' %}" method="post" enctype="multipart/form-data">
+        {% csrf_field %}
+        
+        <div class="form-group">
+            <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; display:block;">Title</label>
+            {{ form.title }}
+        </div>
+        
+        <div class="form-group">
+            <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; display:block;">Description</label>
+            {{ form.description }}
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; display:block;">Starting Bid ($)</label>
+                {{ form.starting_bid }}
+            </div>
+            
+            <div class="form-group">
+                <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; display:block;">Category (Optional)</label>
+                {{ form.category }}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; display:block;">Image File (Optional)</label>
+            <input type="file" name="image" class="form-input">
+        </div>
+        <div class="form-group" style="text-align: center; color: var(--text-muted); margin: 10px 0;">
+            - OR -
+        </div>
+        <div class="form-group">
+            <label style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; display:block;">Image URL (Optional)</label>
+            {{ form.image_url }}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Post Listing</button>
+    </form>
+</div>
+{% endblock %}

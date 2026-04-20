@@ -1,0 +1,131 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}{{ listing.title }} - Nova Auctions{% endblock %}
+
+{% block body %}
+<div class="animate-fade-in detail-layout">
+    <div class="detail-left">
+        {% if listing.image %}
+            <img class="detail-img" src="{{ listing.image.url }}" alt="{{ listing.title }}">
+        {% elif listing.image_url %}
+            <img class="detail-img" src="{{ listing.image_url }}" alt="{{ listing.title }}">
+        {% else %}
+            <div class="detail-img" style="display:flex; align-items:center; justify-content:center; color:#475569; height: 400px;">No Image Available</div>
+        {% endif %}
+        
+        <div style="margin-top: 2rem;">
+            <h3>Comments</h3>
+            {% if user.is_authenticated %}
+                <form action="{% url 'comment' id=listing.id %}" method="post" style="margin-top: 1rem; margin-bottom: 2rem;">
+                    {% csrf_field %}
+                    <textarea name="content" class="form-input" rows="3" placeholder="Add a comment..." required></textarea>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">Post Comment</button>
+                </form>
+            {% else %}
+                <p style="color: var(--text-muted); margin-bottom:1rem;">You must be <a href="{% url 'login' %}">logged in</a> to comment.</p>
+            {% endif %}
+
+            {% for comment in comments %}
+                <div class="comment-box">
+                    <div class="comment-meta">{{ comment.user.username }} &bull; {{ comment.timestamp|timesince }} ago</div>
+                    <div>{{ comment.content }}</div>
+                </div>
+            {% empty %}
+                <p style="color: var(--text-muted);">No comments yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="detail-info">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <h2>{{ listing.title }}</h2>
+            {% if user.is_authenticated %}
+                <form action="{% url 'toggle_watchlist' id=listing.id %}" method="post">
+                    {% csrf_field %}
+                    {% if is_watcher %}
+                        <button type="submit" class="btn btn-secondary">Unwatch</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-primary">Watch</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </div>
+
+        {% if listing.category %}
+            <span class="tag" style="margin-top: 0.5rem;">{{ listing.category.name }}</span>
+        {% endif %}
+        
+        <p style="color: var(--text-muted); margin-top: 1rem;">{{ listing.description }}</p>
+
+        <div class="price-box">
+            <p style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted);">Current Bid</p>
+            <h3 id="current-price-display">${{ listing.current_price }}</h3>
+            {% if not listing.is_active %}
+                <div class="alert alert-success" style="padding: 0.5rem; margin: 0; margin-top:1rem;">Auction Closed. {% if bids and bids.0.user == user %}<strong>You won!</strong>{% endif %}</div>
+            {% endif %}
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">
+            Listed by: <strong>{{ listing.creator.username }}</strong><br>
+            Bids so far: <span id="bids-count-display">{{ bids|length }}</span>
+        </p>
+
+        {% if listing.is_active %}
+            {% if user.is_authenticated %}
+                <form action="{% url 'bid' id=listing.id %}" method="post" style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                    {% csrf_field %}
+                    <input type="number" name="amount" class="form-input" min="{{ listing.current_price|add:'0.01' }}" step="0.01" placeholder="Bid Amount" required style="flex: 1;">
+                    <button type="submit" class="btn btn-primary">Place Bid</button>
+                </form>
+                
+                {% if listing.creator == user %}
+                    <form action="{% url 'close' id=listing.id %}" method="post" style="border-top: 1px solid var(--border-glass); padding-top: 1.5rem;">
+                        {% csrf_field %}
+                        <button type="submit" class="btn btn-danger" style="width: 100%;">End Auction Now</button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <div class="alert" style="background: rgba(59, 130, 246, 0.2); border-color: var(--accent-primary); color: white;">
+                    Please <a href="{% url 'login' %}" style="color: var(--accent-primary);">log in</a> to place a bid.
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Real-Time Bidding Polling Logic
+    const listingId = {{ listing.id }};
+    const priceDisplay = document.getElementById('current-price-display');
+    const bidsCountDisplay = document.getElementById('bids-count-display');
+    const bidInput = document.querySelector('input[name="amount"]');
+    
+    let lastPrice = {{ listing.current_price }};
+    
+    function fetchUpdates() {
+        fetch(`/api/bid/${listingId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.current_price > lastPrice) {
+                    lastPrice = data.current_price;
+                    priceDisplay.innerText = `$${data.current_price}`;
+                    priceDisplay.style.color = '#10b981'; // flash green
+                    setTimeout(() => priceDisplay.style.color = 'var(--accent-primary)', 1000);
+                    
+                    if (bidInput) {
+                        bidInput.min = (parseFloat(data.current_price) + 0.01).toFixed(2);
+                    }
+                }
+                
+                if (!data.is_active) {
+                    location.reload(); // Reload to show winner status
+                }
+            });
+    }
+
+    // Poll every 2 seconds if the listing is active
+    {% if listing.is_active %}
+        setInterval(fetchUpdates, 2000);
+    {% endif %}
+</script>
+{% endblock %}

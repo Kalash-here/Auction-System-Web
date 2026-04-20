@@ -1,0 +1,36 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}My Watchlist - Nova Auctions{% endblock %}
+
+{% block body %}
+    <h2>My Watchlist</h2>
+    
+    {% if listings %}
+        <div class="grid">
+            {% for listing in listings %}
+                <a href="{% url 'listing' id=listing.id %}" class="card animate-fade-in" style="animation-delay: {{ forloop.counter0|add:1 }}00ms; text-decoration:none; color:inherit;">
+                    {% if listing.image %}
+                        <img class="card-img" src="{{ listing.image.url }}" alt="{{ listing.title }}">
+                    {% elif listing.image_url %}
+                        <img class="card-img" src="{{ listing.image_url }}" alt="{{ listing.title }}">
+                    {% else %}
+                        <div class="card-img" style="display:flex; align-items:center; justify-content:center; color:#475569;">No Image</div>
+                    {% endif %}
+                    <div class="card-body">
+                        {% if listing.category %}
+                            <span class="tag">{{ listing.category.name }}</span>
+                        {% endif %}
+                        <h3 class="card-title">{{ listing.title }}</h3>
+                        <p class="card-desc">{{ listing.description }}</p>
+                        <div class="card-price">${{ listing.current_price }}</div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; margin-top: 4rem; color: var(--text-muted);">
+            <h3>Your watchlist is empty</h3>
+            <p style="margin-top: 1rem;"><a href="{% url 'index' %}" class="btn btn-primary">Browse Listings</a></p>
+        </div>
+    {% endif %}
+{% endblock %}
